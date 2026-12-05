@@ -14,6 +14,7 @@ import "package:photos/service_locator.dart";
 import "package:photos/services/collections_service.dart";
 import "package:photos/services/machine_learning/ml_computer.dart";
 import "package:photos/services/machine_learning/semantic_search/clip_similarity_scan.dart";
+import "package:photos/services/machine_learning/semantic_search/german_search_query.dart";
 import "package:photos/services/machine_learning/semantic_search/query_result.dart";
 import "package:photos/services/search_service.dart";
 import "package:photos/src/rust/api/ml_db_api.dart" as rust;
@@ -109,7 +110,16 @@ class SemanticSearchService {
 
   Future<(String, List<EnteFile>)> _runSearchScreenQuery(String query) async {
     try {
-      final result = await getMatchingFiles(query);
+      var result = await getMatchingFiles(query);
+      if (result.isEmpty &&
+          _latestPendingQuery == null &&
+          !query.startsWith(RegExp(r"0\.\d+")) &&
+          isMagicSearchEnabledAndReady()) {
+        final candidates = GermanSearchQuery.prepare(query);
+        if (candidates.length > 1) {
+          result = await getMatchingFiles(candidates.last);
+        }
+      }
       if (_latestPendingQuery == null) {
         return (query, result);
       }
