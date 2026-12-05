@@ -1,0 +1,43 @@
+name: Photoagent Android Test
+
+on:
+    push:
+        branches: ["photoagent/android-german-search"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    apk:
+        runs-on: ubuntu-latest
+        timeout-minutes: 50
+        defaults:
+            run:
+                working-directory: mobile/apps/photos
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+              with:
+                  distribution: temurin
+                  java-version: "17"
+            - uses: ./.github/actions/setup-flutter
+            - run: flutter pub get --enforce-lockfile
+            - run: cargo codegen frb photos
+              working-directory: rust
+            - name: Build signed Android test APK
+              run: |
+                  set -euo pipefail
+                  export SIGNING_KEY_PATH="$RUNNER_TEMP/photoagent-test.jks"
+                  export SIGNING_KEY_ALIAS=photoagent-test
+                  export SIGNING_KEY_PASSWORD=android
+                  export SIGNING_STORE_PASSWORD=android
+                  keytool -genkeypair -keystore "$SIGNING_KEY_PATH" -alias "$SIGNING_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Photoagent Test" -storepass "$SIGNING_STORE_PASSWORD" -keypass "$SIGNING_KEY_PASSWORD"
+                  flutter build apk --release --flavor dev --target-platform android-arm,android-arm64 --dart-define=cronetHttpNoPlay=true
+                  mkdir -p "$RUNNER_TEMP/photoagent"
+                  cp build/app/outputs/flutter-apk/app-dev-release.apk "$RUNNER_TEMP/photoagent/Photoagent-Android-Test.apk"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+              with:
+                  name: Photoagent-Android-Test
+                  path: ${{ runner.temp }}/photoagent/Photoagent-Android-Test.apk
+                  if-no-files-found: error
