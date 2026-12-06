@@ -25,8 +25,10 @@ jobs:
             - run: flutter pub get --enforce-lockfile
             - run: cargo codegen frb photos
               working-directory: rust
-            - run: dart analyze lib/ui/tools/local_duplicates_page.dart lib/ui/settings_page.dart lib/utils/delete_file_util.dart
+            - run: dart analyze lib/ui/tools/local_duplicates_page.dart lib/ui/settings_page.dart lib/utils/delete_file_util.dart lib/main.dart
             - name: Build signed Android test APK
+              env:
+                  PHOTOAGENT_LOCAL_TEST: "true"
               run: |
                   set -euo pipefail
                   export SIGNING_KEY_PATH="$RUNNER_TEMP/photoagent-test.jks"
@@ -34,7 +36,7 @@ jobs:
                   export SIGNING_KEY_PASSWORD=android
                   export SIGNING_STORE_PASSWORD=android
                   keytool -genkeypair -keystore "$SIGNING_KEY_PATH" -alias "$SIGNING_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Photoagent Test" -storepass "$SIGNING_STORE_PASSWORD" -keypass "$SIGNING_KEY_PASSWORD"
-                  flutter build apk --release --flavor dev --target-platform android-arm,android-arm64 --dart-define=cronetHttpNoPlay=true
+                  flutter build apk --release --flavor dev --target-platform android-arm,android-arm64 --dart-define=cronetHttpNoPlay=true --dart-define=photoagentLocalTest=true
                   mkdir -p "$RUNNER_TEMP/photoagent"
                   cp build/app/outputs/flutter-apk/app-dev-release.apk "$RUNNER_TEMP/photoagent/Photoagent-Dubletten-Test.apk"
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

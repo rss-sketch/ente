@@ -6,7 +6,7 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.serialization' version '2.2.20'
 }
 
-if (file("google-services.json").exists()) {
+if (System.getenv("PHOTOAGENT_LOCAL_TEST") != "true" && file("google-services.json").exists()) {
     apply plugin: "com.google.gms.google-services"
 }
 
