@@ -69,6 +69,14 @@ _tryTrashOrDeleteFiles(List<String> assetIDs) async {
   }
 }
 
+/// Removes platform assets from the device while preserving any Ente copies.
+Future<Set<String>> removeDevicePhotoCopies(List<String> assetIDs) async {
+  final result = await _tryTrashOrDeleteFiles(assetIDs);
+  final removed = result.deletedIDs.union(result.trashedIDs);
+  await _checkpointRemovedLocalIDs(removed);
+  return removed;
+}
+
 Future<List<EnteFile>> deleteFilesFromEverywhere(
   BuildContext context,
   List<EnteFile> files,

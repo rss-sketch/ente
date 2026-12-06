@@ -1,8 +1,8 @@
-name: Photoagent Android Test
+name: Photoagent Dubletten Test
 
 on:
     push:
-        branches: ["photoagent/android-german-search"]
+        branches: ["photoagent/android-local-duplicates"]
     workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
             - run: flutter pub get --enforce-lockfile
             - run: cargo codegen frb photos
               working-directory: rust
+            - run: dart analyze lib/ui/tools/local_duplicates_page.dart lib/ui/settings_page.dart lib/utils/delete_file_util.dart
             - name: Build signed Android test APK
               run: |
                   set -euo pipefail
@@ -35,9 +36,9 @@ jobs:
                   keytool -genkeypair -keystore "$SIGNING_KEY_PATH" -alias "$SIGNING_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Photoagent Test" -storepass "$SIGNING_STORE_PASSWORD" -keypass "$SIGNING_KEY_PASSWORD"
                   flutter build apk --release --flavor dev --target-platform android-arm,android-arm64 --dart-define=cronetHttpNoPlay=true
                   mkdir -p "$RUNNER_TEMP/photoagent"
-                  cp build/app/outputs/flutter-apk/app-dev-release.apk "$RUNNER_TEMP/photoagent/Photoagent-Android-Test.apk"
+                  cp build/app/outputs/flutter-apk/app-dev-release.apk "$RUNNER_TEMP/photoagent/Photoagent-Dubletten-Test.apk"
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
               with:
-                  name: Photoagent-Android-Test
-                  path: ${{ runner.temp }}/photoagent/Photoagent-Android-Test.apk
+                  name: Photoagent-Dubletten-Test
+                  path: ${{ runner.temp }}/photoagent/Photoagent-Dubletten-Test.apk
                   if-no-files-found: error

@@ -1,3 +1,5 @@
+import "dart:io";
+
 import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
 import "package:ente_lock_screen/local_authentication_service.dart";
@@ -39,6 +41,7 @@ import "package:photos/ui/settings/streaming/video_streaming_settings_page.dart"
 import "package:photos/ui/settings/support/help_support_page.dart";
 import "package:photos/ui/settings/widget_settings_screen.dart";
 import "package:photos/ui/sharing/verify_identity_dialog.dart";
+import "package:photos/ui/tools/local_duplicates_page.dart";
 import "package:photos/utils/dialog_util.dart";
 
 class SettingsPage extends StatelessWidget {
@@ -143,6 +146,16 @@ class _SettingsBody extends StatelessWidget {
               _buildPersonalFeaturesCard(context),
               const SizedBox(height: 8),
               _buildFeaturesAndPlansCard(context),
+              const SizedBox(height: 8),
+            ],
+            if (Platform.isAndroid) ...[
+              _buildMenuItem(
+                title: LocalDuplicatesPage.title,
+                icon: HugeIcons.strokeRoundedCopy01,
+                onTap: () async {
+                  await routeToPage(context, const LocalDuplicatesPage());
+                },
+              ),
               const SizedBox(height: 8),
             ],
             AppEngagementSection(reviewUrl: ReviewService.url),
