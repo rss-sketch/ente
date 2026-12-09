@@ -101,7 +101,7 @@ android {
         }
         dev {
             dimension "default"
-            applicationIdSuffix ".photoagent.duplicates"
+            applicationIdSuffix ".photoagent.duplicates.review"
         }
         playstore {
             dimension "default"

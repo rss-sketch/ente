@@ -40,16 +40,24 @@ class _LocalDuplicatesPageState extends State<LocalDuplicatesPage> {
         return;
       }
       final albums = await PhotoManager.getAssetPathList(
-        onlyAll: true,
+        hasAll: false,
         type: RequestType.image,
+        filterOption: FilterOptionGroup(
+          imageOption: const FilterOption(
+            needTitle: true,
+            sizeConstraint: SizeConstraint(ignoreSize: true),
+          ),
+          createTimeCond: DateTimeCond.def().copyWith(ignore: true),
+          orders: [const OrderOption(type: OrderOptionType.createDate)],
+        ),
       );
       final matches = <Digest, List<AssetEntity>>{};
       final seen = <String>{};
       var unreadable = 0;
-      if (albums.isNotEmpty) {
-        const pageSize = 100;
+      const pageSize = 100;
+      for (final album in albums) {
         for (var page = 0; mounted; page++) {
-          final assets = await albums.first.getAssetListPaged(
+          final assets = await album.getAssetListPaged(
             page: page,
             size: pageSize,
           );
@@ -69,9 +77,16 @@ class _LocalDuplicatesPageState extends State<LocalDuplicatesPage> {
       if (!mounted) return;
       matches.removeWhere((_, files) => files.length < 2);
       _groups.addAll(matches);
-      if (matches.isEmpty) {
-        _status = "Keine exakten Dubletten unter den freigegebenen Fotos.";
-      }
+      final checked = seen.length - unreadable;
+      _status = [
+        if (checked == 0)
+          "Es konnten keine freigegebenen Fotos geprüft werden."
+        else
+          "$checked Fotos geprüft.",
+        if (checked > 0 && matches.isEmpty) "Keine exakt gleichen Dateien gefunden.",
+        if (permission == PermissionState.limited)
+          "Die Suche umfasst nur die unter Android freigegebenen Fotos.",
+      ].join(" ");
       if (unreadable > 0) {
         _status = [
           if (_status != null) _status!,
